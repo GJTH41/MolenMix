@@ -16,6 +16,7 @@ Get the Windows installer, portable executable or Android test APK from [GitHub 
 - Full console view, protected built-in layers, custom channel order and visible-channel selections.
 - Shared mixer channel/bus names and all 16 hardware colour codes, including inverted colours.
 - Faders with a linear dB display, numeric entry and desktop double-click to 0 dB.
+- Input/Preamp gain with a channel-strip shortcut, slider, numeric entry, fine step buttons and source meter. The control follows the actual analog/USB input routing.
 - EQ, gate, compressor, bus GEQ, sends, mute and local volume/mute groups.
 - Native stereo links for supported fixed channel/bus pairs.
 - Monitoring profiles for Aux 1–6, plus a general **Volledige mixer** profile. Stereo Monitoring pairs are configurable independently of native mixer links.
@@ -43,6 +44,14 @@ No old fader commands are replayed. A normal network outage still invalidates li
 Open the scene badge at the top. Create a band scene from the current connected mixer and optionally upload a logo. Changes are automatically saved to a **working state**. **Opgeslagen versie bijwerken** deliberately replaces the saved restore point. Loading either version is an explicit app → mixer action with a change preview, backup and confirmation.
 
 If the mixer differs from the stored working state after reconnecting, the app keeps the previous working state and asks which to use. It never silently overwrites the mixer. Export/import transfers both versions, logo and workspace; files are not automatically shared across devices. Storage is bounded to 2 MB per file and 128 MB per library; nothing is automatically deleted.
+
+### Setting input gain
+
+Click **GAIN** on a channel strip, or select a channel and open **Input / Preamp**. Use the slider, enter a dB value (comma or decimal point), or use the +/− buttons. Analog inputs 1–16 support −12 to +60 dB in 0.5 dB steps. The analog Aux 17/18 input has separate left/right gain controls from −12 to +20 dB. An active USB source shows USB trim from −18 to +18 dB in 0.25 dB steps. The panel also shows the source meter, 48V status and, on input channels, polarity and lowcut controls.
+
+Gain affects the source used by Main and every Monitoring mix, including other channels routed to the same physical input. Native links can couple preamps according to the XR18 link configuration. On Android, gain is available in **Volledige mixer**; personal Monitoring profiles cannot change shared input gain. Select the channel before editing it. Read-only mode displays values without enabling edits.
+
+The app verifies the current source/link settings before sending a gain change and reads the result back. Gain controls do not toggle 48V or change routing. Complete scenes and connection backups include physical preamp gain; a channel-only preset contains channel processing and USB trim, but does not include physical headamp gain.
 
 ## Build from source
 

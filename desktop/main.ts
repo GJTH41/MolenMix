@@ -33,6 +33,7 @@ if(primary)app.whenReady().then(async()=>{
   handle('band:status',()=>bands.status());handle('band:list',()=>bands.list());handle('band:create',(name,logo,w)=>bands.create(name,logo,w));handle('band:edit',(id,name,logo)=>bands.edit(id,name,logo));handle('band:save',()=>bands.save());handle('band:workspace',w=>bands.updateWorkspace(w));handle('band:adopt',(id,w)=>bands.adopt(id,w));handle('band:preview',(id,v,p)=>bands.preview(id,v,p));handle('band:apply',(token,c)=>bands.apply(token,c));handle('band:cancel',()=>bands.cancel());handle('band:delete',id=>bands.remove(id));
   handle('live:arm',confirmed=>service.armLive(confirmed));handle('live:disarm',()=>service.disarmLive());
   handle('stereo:set',(kind,odd,enabled)=>service.setStereoLink(kind,odd,enabled));
+  handle('input:gain',(channelId,path,sourceKey,db)=>service.setInputGain(channelId,path,sourceKey,db));
   handle('live:write',changes=>{if(!changes||typeof changes!=='object'||Array.isArray(changes)||Object.keys(changes).length>64)throw new Error('Ongeldige mixeractie');return service.writeChanges(changes);});
   handle('library:list',()=>library.list());
   handle('library:save',(name:string,scope:PresetScope,source:string,withSceneText=false)=>{if(typeof withSceneText!=='boolean')throw new Error('Ongeldige exportkeuze');if(typeof name!=='string'||typeof source!=='string'||!['scene','channel','eq','dyn','gate','fx'].includes(scope))throw new Error('Ongeldige preset');return service.savePreset(name,scope,source,withSceneText);});

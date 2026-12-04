@@ -4,6 +4,7 @@ import {Capacitor} from '@capacitor/core';
 declare global {interface Window{molenmix?:AppApi}}
 // Browser preview is intentionally offline. Only the isolated desktop process can use UDP.
 const preview:AppApi={
+  async setInputGain(){throw new Error('Gainbediening vereist een mixerverbinding in MolenMix.');},
   async exportBand(){return null;},async importBand(){return null;},
   async bandStatus(){return{id:null,name:'Geen bandscene',logo:'',dirty:false,state:'none'};},onBandStatus(){return()=>{};},async listBands(){return[];},async createBand(){throw new Error('Bandscenes vereisen een mixerverbinding in MolenMix.');},async editBand(){},async saveBand(){throw new Error('Geen mixerverbinding');},async updateBandWorkspace(){},async adoptBand(){throw new Error('Geen mixerverbinding');},async previewBand(){throw new Error('Geen mixerverbinding');},async applyBand(){throw new Error('Geen mixerverbinding');},async cancelBandLoad(){},async deleteBand(){},
   async setStereoLink(){throw new Error('Geen mixerverbinding.');},

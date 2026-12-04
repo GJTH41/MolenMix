@@ -1,6 +1,7 @@
 import {contextBridge,ipcRenderer} from 'electron';
 import type {AppApi} from '../src/domain/types.ts';
 const api:AppApi={
+  setInputGain:(channelId,path,sourceKey,db)=>ipcRenderer.invoke('input:gain',channelId,path,sourceKey,db),
   exportBand:id=>ipcRenderer.invoke('band:export',id),importBand:()=>ipcRenderer.invoke('band:import'),
   bandStatus:()=>ipcRenderer.invoke('band:status'),
   onBandStatus:fn=>{const listener=(_event:unknown,s:any)=>fn(s);ipcRenderer.on('band:status',listener);return()=>ipcRenderer.removeListener('band:status',listener);},

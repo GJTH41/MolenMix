@@ -40,6 +40,7 @@ export interface MixerSnapshot {
 }
 export interface ConnectOptions { host:string; mode:'ethernet'|'client'|'ap'; bindAddress?:string; liveOnReady?:boolean }
 export interface AppApi extends importBandApi {
+  setInputGain(channelId:string,path:string,sourceKey:string,db:number):Promise<void>;
   setStereoLink(kind:import('./stereo.ts').StereoKind,odd:number,enabled:boolean):Promise<void>;
   loadPreferences():Promise<{preferences:Preferences; recovered:boolean; warning?:string}>;
   savePreferences(preferences:Preferences):Promise<void>;

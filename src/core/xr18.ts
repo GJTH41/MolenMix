@@ -1,3 +1,4 @@
+import {inputState} from '../domain/preamp.ts';
 import {Buffer} from 'buffer';
 import type {Runtime,SocketPort} from './transport.ts';
 import {encodeRead,decodeOsc,decodeMeters,READ_PATHS,channelRoot,type ReadAction,type OscMessage} from './osc.ts';
@@ -60,7 +61,7 @@ export class ReadonlyMixer {
     if(now-this.lastEmit>100){this.lastEmit=now;this.emit();}
   }
   private enqueueInitial(){const config=[...READ_PATHS].filter(p=>p.startsWith('/config/buslink')||/^\/fx\/\d\/type$/.test(p));const basics=[...READ_PATHS].filter(p=>/^\/(ch\/\d{2}|rtn\/(aux|[1-4])|bus\/[1-6]|lr)\/(config\/(name|color)|mix\/(fader|on|pan))$/.test(p)||/^\/dca\/[1-4]\/(config\/(name|color)|fader|on)$/.test(p));const sends=[...READ_PATHS].filter(p=>/\/mix\/0[1-6]\/(level|on)$/.test(p));this.queue=[...config,...basics,...sends].map(path=>({kind:'query' as const,path}));}
-  inspectChannel(id:string){const next=/^ch([1-9]|1[0-6])$/.test(id)?Number(id.slice(2))-1:null;if(next!==this.meterChannel){this.meterChannel=next;this.meterSwitchAt=Date.now();this.snapshot.processingMeter=undefined;if(next!==null&&this.peer&&this.snapshot.status==='connected')this.sendRead({kind:'channel-meters',channel:next});}const root=channelRoot(id);if(!root)throw new Error('Onbekend kanaal');if(Date.now()-this.lastInspect<300)return;this.lastInspect=Date.now();const paths=[...READ_PATHS].filter(p=>p.startsWith(root+'/'));const pending=new Set(this.queue.filter(a=>a.kind==='query').map(a=>a.path));this.queue=[...paths.filter(path=>!pending.has(path)).map(path=>({kind:'query' as const,path})),...this.queue];}
+  inspectChannel(id:string){const next=/^ch([1-9]|1[0-6])$/.test(id)?Number(id.slice(2))-1:null;if(next!==this.meterChannel){this.meterChannel=next;this.meterSwitchAt=Date.now();this.snapshot.processingMeter=undefined;if(next!==null&&this.peer&&this.snapshot.status==='connected')this.sendRead({kind:'channel-meters',channel:next});}const root=channelRoot(id);if(!root)throw new Error('Onbekend kanaal');if(Date.now()-this.lastInspect<300)return;this.lastInspect=Date.now();const gains=inputState(id,this.snapshot)?.controls.map(c=>c.path)||[];const paths=[...READ_PATHS].filter(p=>p.startsWith(root+'/')||gains.includes(p)||gains.some(g=>p===g.replace(/gain$/,'phantom')));const pending=new Set(this.queue.filter(a=>a.kind==='query').map(a=>a.path));this.queue=[...paths.filter(path=>!pending.has(path)).map(path=>({kind:'query' as const,path})),...this.queue];}
 }
 export async function discover(runtime:Runtime,bindAddress=''):Promise<Device[]>{
   if(bindAddress&&!runtime.interfaces().some(i=>i.address===bindAddress))throw new Error('Adapter niet beschikbaar');

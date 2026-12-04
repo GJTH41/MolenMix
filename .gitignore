@@ -44,3 +44,4 @@ android/.idea/
 !/scripts/test-live-safety.ts
 
 /build/installer-probe-old.nsh
+!/scripts/test-gain-ui.mjs
