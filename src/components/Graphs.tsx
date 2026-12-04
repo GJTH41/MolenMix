@@ -1,0 +1,21 @@
+import {useId,useLayoutEffect,useRef,useState} from 'react';
+import {eqResponse} from '../domain/model.ts';
+import type {EqBand} from '../domain/types.ts';
+export function EqGraph({bands,onChange,compact=false,enabled=true}:{bands:EqBand[];onChange?:(b:EqBand[])=>void;compact?:boolean;enabled?:boolean}){
+  const svg=useRef<SVGSVGElement>(null),fillId=useId();
+  const [active,setActive]=useState<number|null>(null),[size,setSize]=useState({width:520,height:170});
+  useLayoutEffect(()=>{const el=svg.current;if(!el)return;const observer=new ResizeObserver(([entry])=>{const {width,height}=entry.contentRect;if(width>0&&height>0)setSize({width,height});});observer.observe(el);return()=>observer.disconnect();},[]);
+  // One SVG unit is one CSS pixel at every window size and Windows display scale.
+  const W=size.width,H=size.height,left=compact?0:27,right=compact?0:16,top=compact?0:14,bottom=compact?0:20,pw=Math.max(1,W-left-right),ph=Math.max(1,H-top-bottom);
+  const x=(f:number)=>left+Math.log(Math.max(20,Math.min(20000,f))/20)/Math.log(1000)*pw,y=(db:number)=>top+ph/2-db*ph/36;
+  const points=Array.from({length:170},(_,i)=>{const f=20*1000**(i/169);return`${i?'L':'M'}${x(f).toFixed(2)},${y(enabled?eqResponse(bands,f):0).toFixed(2)}`;}).join(' ');
+  return <svg ref={svg} className={'eq-graph '+(compact?'mini':'')} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Parametrische equalizer, frequentie tegen versterking" onPointerMove={e=>{if(active===null||!onChange)return;const matrix=e.currentTarget.getScreenCTM();if(!matrix)return;const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()),f=20*1000**(Math.max(0,Math.min(1,(point.x-left)/pw))),g=Math.max(-15,Math.min(15,(.5-(point.y-top)/ph)*36));onChange(bands.map((b,i)=>i===active?{...b,frequency:Math.round(f),gain:Math.round(g*10)/10}:b));}} onPointerUp={()=>setActive(null)} onPointerCancel={()=>setActive(null)} onLostPointerCapture={()=>setActive(null)}>
+    <defs><linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#45d8bb" stopOpacity=".25"/><stop offset="1" stopColor="#45d8bb" stopOpacity="0"/></linearGradient></defs>
+    {[30,50,100,200,500,1000,2000,5000,10000,20000].map(f=><line key={f} x1={x(f)} x2={x(f)} y1={top} y2={H-bottom} className="gridline"/>)}{[-12,-6,0,6,12].map(g=><line key={g} x1={left} x2={W-right} y1={y(g)} y2={y(g)} className={g===0?'gridzero':'gridline'}/>)}
+    <path d={points+` L${W-right},${H-bottom} L${left},${H-bottom} Z`} fill={`url(#${fillId})`}/><path d={points} fill="none" stroke={enabled?'#49d8bb':'#718291'} strokeWidth={compact?1.3:2}/>
+    {!compact&&bands.map((b,i)=><g key={i} onPointerDown={e=>{if(!onChange)return;e.preventDefault();e.currentTarget.ownerSVGElement?.setPointerCapture(e.pointerId);setActive(i);}} className={onChange?'eq-handle':''}><circle cx={x(b.frequency)} cy={y(b.gain)} r="11" fill={['#f2b95c','#49d8bb','#ad8af6','#66b6fa','#eb82b6','#d9dc86'][i]} stroke="#15222a" strokeWidth="2"/><text x={x(b.frequency)} y={y(b.gain)} dy=".35em" textAnchor="middle" fill="#142029" fontSize="10" fontWeight="900">{i+1}</text></g>)}
+    {!compact&&[50,200,1000,5000,20000].map(f=><text key={f} x={x(f)} y={H-5} textAnchor={f===20000?'end':'middle'} className="graphlabel">{f>=1000?f/1000+'k':f}</text>)}
+    {!compact&&[-12,0,12].map(g=><text key={g} x="3" y={y(g)} dy=".35em" className="graphlabel">{g>0?'+':''}{g}</text>)}
+  </svg>;
+}
+export function DynamicsGraph({threshold,ratio,gate=false}:{threshold:number;ratio:number;gate?:boolean}){const points=Array.from({length:61},(_,i)=>{const input=i-60;const output=gate?(input<threshold?Math.max(-60,input-(threshold-input)*2):input):(input>threshold?threshold+(input-threshold)/ratio:input);return`${i?'L':'M'}${i*3},${180-(output+60)*3}`;}).join(' ');return <svg viewBox="0 0 180 180" className="dyn-graph" role="img" aria-label={gate?'Gatecurve':'Compressorcurve'}>{[0,45,90,135,180].map(v=><g key={v}><line x1={v} y1="0" x2={v} y2="180" className="gridline"/><line y1={v} x1="0" y2={v} x2="180" className="gridline"/></g>)}<path d="M0 180 L180 0" stroke="#42515d" strokeDasharray="3 4" fill="none"/><path d={points} stroke={gate?'#6eb6fa':'#e9af5c'} strokeWidth="3" fill="none"/><circle cx={(threshold+60)*3} cy={180-(threshold+60)*3} r="5" fill={gate?'#6eb6fa':'#e9af5c'}/></svg>;}

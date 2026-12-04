@@ -1,0 +1,94 @@
+{
+  "name": "molenmix",
+  "version": "0.6.0-alpha.1",
+  "description": "XR18 mixer and personal Monitoring controller for Windows and Android",
+  "private": true,
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "author": "MolenMix",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test scripts/test-live-safety.ts tests/*.test.ts",
+    "build": "node scripts/build.mjs",
+    "start": "electron .",
+    "package": "node scripts/build.mjs && electron-builder --win nsis portable",
+    "test:ui": "node scripts/test-ui.mjs",
+    "test:mobile": "node --experimental-strip-types scripts/test-mobile-ui.mjs"
+  },
+  "build": {
+    "afterPack": "./scripts/check-windows-payload.cjs",
+    "appId": "nl.molenmix.desktop",
+    "productName": "MolenMix",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json",
+      "build/icon.ico",
+      "THIRD-PARTY-NOTICES.md",
+      "LICENSE",
+      "licenses/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true,
+      "executableName": "MolenMix",
+      "signExecutable": false
+    },
+    "nsis": {
+      "include": "build/installer.nsh",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "MolenMix-${version}-Setup.${ext}",
+      "useZip": true,
+      "differentialPackage": false
+    },
+    "portable": {
+      "artifactName": "MolenMix-${version}-Portable.${ext}"
+    }
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "buffer": "^6.0.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/cli": "^8.6.2",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "electron": "45.3.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GJTH41/MolenMix.git"
+  },
+  "homepage": "https://github.com/GJTH41/MolenMix",
+  "bugs": {
+    "url": "https://github.com/GJTH41/MolenMix/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

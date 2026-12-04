@@ -1,0 +1,46 @@
+# Dependencies and generated outputs
+node_modules/
+dist/
+dist-electron/
+.cache/
+.local/
+release/
+test-results/
+*.log
+*.tsbuildinfo
+
+# Local research, recordings, captured mixer state and earlier private designs
+/research/
+/design/
+/BUILD-PLAN.md
+/DESIGN-PLAN.md
+/SAFETY-REVIEW.md
+*.scn
+*.molenmix.json
+*.molenmix-band.json
+
+# SDK paths, signing material and local environment
+android/local.properties
+android/.idea/
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+!.env.example
+
+# Only portable, reviewed build/test scripts are published
+/scripts/*
+!/scripts/build.mjs
+!/scripts/build-desktop.mjs
+!/scripts/check-windows-payload.cjs
+!/scripts/test-support.mjs
+!/scripts/test-ui.mjs
+!/scripts/test-faders.mjs
+!/scripts/test-live-ui.mjs
+!/scripts/test-bands-ui.mjs
+!/scripts/test-mobile-ui.mjs
+!/scripts/test-live-safety.ts
+
+/build/installer-probe-old.nsh

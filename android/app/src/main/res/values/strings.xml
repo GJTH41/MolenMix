@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MolenMix Monitoring</string>
+    <string name="title_activity_main">MolenMix Monitoring</string>
+    <string name="package_name">nl.molenmix.mobile</string>
+    <string name="custom_url_scheme">nl.molenmix.mobile</string>
+</resources>
